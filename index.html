@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Mi Perfil Operativo</title>
+<style>
+:root{--bg:#0f0f0f;--card:#1a1a1a;--brd:#2a2a2a;--red:#e94560;--grn:#4ade80;--blu:#4a9eff;--txt:#e0e0e0;--mut:#888;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);padding-bottom:max(40px,env(safe-area-inset-bottom));}
+.header{background:linear-gradient(135deg,#1a1a2e,#0f0f0f);padding:24px 18px 0;text-align:center;border-bottom:1px solid var(--brd);}
+.header h1{font-size:1.2rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#fff;}
+.header p{color:var(--mut);font-size:0.74rem;margin-top:4px;}
+.frase{margin:0 14px;padding:12px 15px;background:#1a1a2e;border-left:3px solid var(--red);border-radius:0 0 10px 10px;font-style:italic;font-size:0.9rem;color:#f0f0f0;text-align:center;line-height:1.5;}
+.tab-nav{display:flex;overflow-x:auto;gap:6px;padding:11px 13px;background:#111;border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:100;scrollbar-width:none;}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;background:#222;border:1px solid var(--brd);color:var(--mut);padding:8px 13px;border-radius:20px;font-size:0.75rem;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation;}
+.tab-btn.active{background:var(--red);border-color:var(--red);color:#fff;}
+.section{display:none;padding:13px 13px 0;}
+.section.active{display:block;}
+.card{background:var(--card);border-radius:13px;padding:17px;border:1px solid var(--brd);margin-bottom:13px;}
+.card-header{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.card-icon{font-size:1.25rem;flex-shrink:0;}
+.card-title{font-size:0.88rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#fff;}
+.card-sub{font-size:0.69rem;color:var(--mut);margin-top:2px;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px;}
+.tag{display:inline-block;border-radius:20px;padding:4px 10px;font-size:0.74rem;font-weight:500;}
+.tag.g{background:#0d2a1a;color:var(--grn);}
+.tag.r{background:#3a1020;color:var(--red);}
+.tag.b{background:#0d1f3c;color:var(--blu);}
+details{border-bottom:1px solid #222;}
+details:last-of-type{border-bottom:none;}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:0.84rem;color:#aaa;cursor:pointer;user-select:none;touch-action:manipulation;}
+summary::-webkit-details-marker{display:none;}
+summary::after{content:'▸';color:var(--red);flex-shrink:0;margin-left:8px;}
+details[open] summary::after{content:'▾';}
+details[open] summary{color:#fff;}
+.det{padding:4px 0 11px 11px;font-size:0.8rem;color:#999;line-height:1.7;border-left:2px solid #2a2a2a;}
+.checklist{list-style:none;}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid #1e1e1e;font-size:0.84rem;color:#ccc;cursor:pointer;}
+.checklist li:last-child{border-bottom:none;}
+.checklist li.checked{color:#444;text-decoration:line-through;}
+.checklist li input[type=checkbox]{accent-color:var(--red);width:18px;height:18px;flex-shrink:0;margin-top:1px;cursor:pointer;}
+.regla{background:#1e0a10;border-left:3px solid var(--red);padding:10px 13px;border-radius:6px;font-size:0.8rem;color:var(--red);margin-top:13px;line-height:1.5;}
+.medidor{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;}
+.med-btn{width:36px;height:36px;border-radius:50%;border:2px solid #333;background:#111;color:#666;font-size:0.75rem;font-weight:700;cursor:pointer;touch-action:manipulation;}
+.med-btn.active{background:var(--red);border-color:var(--red);color:#fff;}
+.med-lbl{font-size:0.79rem;color:var(--mut);margin-bottom:8px;line-height:1.4;}
+.med-res{font-size:0.8rem;font-style:italic;color:var(--mut);line-height:1.5;min-height:18px;}
+.tabla-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:7px;}
+table{width:100%;border-collapse:collapse;font-size:0.77rem;min-width:300px;}
+thead th{background:#222;color:#aaa;padding:8px 8px;text-align:left;font-size:0.67rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+tbody td{padding:8px 8px;border-bottom:1px solid #222;color:#bbb;vertical-align:top;line-height:1.4;}
+tbody tr:last-child td{border-bottom:none;}
+.campo{margin-bottom:12px;}
+.campo label{display:block;font-size:0.69rem;color:#666;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.campo input,.campo textarea{width:100%;background:#111;border:1px solid #333;color:var(--txt);padding:10px 11px;border-radius:7px;font-size:0.84rem;font-family:inherit;outline:none;-webkit-appearance:none;}
+.campo input:focus,.campo textarea:focus{border-color:var(--red);}
+.semana-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+.semana-fecha{font-size:0.74rem;color:#555;}
+.btn-reset{background:#222;border:1px solid #333;color:#888;padding:6px 13px;border-radius:20px;font-size:0.72rem;cursor:pointer;}
+.barra-wrap{background:#222;border-radius:20px;height:8px;margin-top:11px;overflow:hidden;}
+.barra{height:100%;background:linear-gradient(90deg,var(--red),#ff6b35);border-radius:20px;transition:width 0.4s;}
+.barra-txt{font-size:0.74rem;color:#555;text-align:right;margin-top:5px;}
+.esc-grid{display:grid;grid-template-columns:1fr;gap:11px;}
+@media(min-width:580px){.esc-grid{grid-template-columns:1fr 1fr;}}
+.esc{border-radius:12px;padding:15px;border:1px solid var(--brd);background:var(--card);}
+.esc.malo{border-top:3px solid #555;}
+.esc.bueno{border-top:3px solid var(--grn);}
+.esc h3{font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;}
+.esc.malo h3{color:#777;}
+.esc.bueno h3{color:var(--grn);}
+.esc ul{list-style:none;}
+.esc ul li{display:flex;gap:7px;padding:5px 0;font-size:0.8rem;color:#aaa;border-bottom:1px solid #1e1e1e;line-height:1.4;}
+.esc ul li:last-child{border-bottom:none;}
+.esc.malo ul li::before{content:'→';color:#444;flex-shrink:0;}
+.esc.bueno ul li::before{content:'→';color:var(--grn);flex-shrink:0;}
+.fase{background:#111;border-radius:9px;padding:13px;margin-bottom:11px;border-left:3px solid var(--red);}
+.fase-t{font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--red);font-weight:700;margin-bottom:9px;}
+.fase ul{list-style:none;}
+.fase ul li{font-size:0.8rem;color:#aaa;padding:5px 0;border-bottom:1px solid #1a1a1a;display:flex;gap:7px;line-height:1.4;}
+.fase ul li:last-child{border-bottom:none;}
+.fase ul li::before{content:'·';color:var(--red);flex-shrink:0;font-size:1.1rem;line-height:1.1;}
+.med-section{padding:0 13px;}
+.med-hero{text-align:center;padding:28px 18px 22px;background:linear-gradient(135deg,#1a0a1e,#0f0f0f);border-radius:16px;border:1px solid #2a1a2e;margin-bottom:16px;}
+.med-hero .med-ico{font-size:2.4rem;margin-bottom:8px;}
+.med-hero h2{font-size:1rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#d4a0ff;margin-bottom:4px;}
+.med-hero p{color:#666;font-size:0.74rem;}
+.med-timer-wrap{text-align:center;margin-bottom:16px;}
+.med-timer-circle{position:relative;width:120px;height:120px;margin:0 auto 10px;}
+.med-timer-circle svg{transform:rotate(-90deg);}
+.med-timer-circle .track{fill:none;stroke:#222;stroke-width:4;}
+.med-timer-circle .progress{fill:none;stroke:#d4a0ff;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
+.med-timer-txt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.5rem;font-weight:700;color:#d4a0ff;font-variant-numeric:tabular-nums;}
+.med-controls{display:flex;justify-content:center;gap:10px;}
+.med-ctrl-btn{background:#1a1a2e;border:1px solid #2a1a2e;color:#d4a0ff;padding:10px 22px;border-radius:25px;font-size:0.8rem;font-weight:700;cursor:pointer;touch-action:manipulation;letter-spacing:0.5px;}
+.med-ctrl-btn.active-play{background:#d4a0ff;color:#0f0f0f;border-color:#d4a0ff;}
+.med-bloque{background:var(--card);border-radius:13px;padding:17px;border:1px solid var(--brd);margin-bottom:13px;}
+.med-bloque-t{font-size:0.69rem;text-transform:uppercase;letter-spacing:1.5px;color:#d4a0ff;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.med-bloque-t span{font-size:0.6rem;color:#555;font-weight:400;letter-spacing:0;}
+.med-txt{font-size:0.88rem;color:#bbb;line-height:1.85;text-align:left;}
+.med-txt p{margin-bottom:14px;}
+.med-txt p:last-child{margin-bottom:0;}
+.med-pausa{text-align:center;color:#444;font-size:0.74rem;font-style:italic;padding:10px 0;border-top:1px solid #1e1e1e;border-bottom:1px solid #1e1e1e;margin:14px 0;}
+.med-afirma{background:#1a0a1e;border-left:3px solid #d4a0ff;padding:12px 15px;border-radius:0 8px 8px 0;margin:12px 0;font-size:0.86rem;color:#e0d0f0;line-height:1.7;font-style:italic;}
+.footer{text-align:center;color:#2a2a2a;font-size:0.69rem;padding:22px 14px 8px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Mi Perfil Operativo</h1>
+  <p>21 · 02 · 1969 &nbsp;|&nbsp; Patrón 3–2–7 &nbsp;|&nbsp; <span id="fecha-hoy"></span></p>
+</div>
+<div class="frase">"Dejar de contenerme es mi siguiente nivel."</div>
+
+<nav class="tab-nav" id="nav">
+  <button class="tab-btn active" data-tab="identidad">⚡ Identidad</button>
+  <button class="tab-btn" data-tab="ciegos">🔴 Puntos Ciegos</button>
+  <button class="tab-btn" data-tab="riesgo">⚠️ Riesgo</button>
+  <button class="tab-btn" data-tab="expansion">🚀 Expansión</button>
+  <button class="tab-btn" data-tab="oferta">💼 Oferta</button>
+  <button class="tab-btn" data-tab="semana">📋 Semana</button>
+  <button class="tab-btn" data-tab="escenarios">🔮 5 Años</button>
+  <button class="tab-btn" data-tab="plan">📅 Plan 90d</button>
+  <button class="tab-btn" data-tab="meditacion">🧘 Meditación</button>
+</nav>
+
+<section class="section active" id="tab-identidad">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">⚡</span><div><div class="card-title">Identidad Central</div><div class="card-sub">Mi versión de alto rendimiento</div></div></div>
+    <div class="tags"><span class="tag g">Comunicación</span><span class="tag g">Profundidad</span><span class="tag g">Criterio estratégico</span><span class="tag g">Lectura emocional</span><span class="tag g">Compromiso real</span></div>
+    <details open><summary>Cuando opero en mi mejor nivel…</summary><div class="det">Genero claridad en entornos complejos.<br>Desarrollo personas y estructuras con resultados reales.<br>Tomo decisiones que otros evitan.<br>Leo rápido a las personas y genero confianza auténtica.</div></details>
+    <details><summary>Lo que oculto para parecer fuerte</summary><div class="det">Mi necesidad de afecto genuino y reconocimiento emocional. Proyecto autosuficiencia. Doy apoyo pero rara vez lo pido. Opero desde la creencia: <em>"Si muestro necesidad, pierdo valor."</em></div></details>
+    <details><summary>Mi punto ciego principal</summary><div class="det">La autoexigencia emocional disfrazada de responsabilidad. No siempre distingo entre ser fuerte y estar evitando la vulnerabilidad.</div></details>
+    <details><summary>Patrón familiar a romper</summary><div class="det">La idea heredada de que el valor personal está en sostener, cumplir y no fallar — aunque eso implique callar. Amor condicionado al desempeño. Lealtad invisible.</div></details>
+    <details><summary>Las mentiras que me digo</summary><div class="det"><b style="color:#ccc">1.</b> "Estoy siendo paciente… ya va a mejorar" → Estoy evitando decidir.<br><br><b style="color:#ccc">2.</b> "No es momento de moverme" → Es miedo a exponerme.<br><br><b style="color:#ccc">3.</b> "Estoy bien así, no necesito más" → Me adapto para no confrontar mi potencial real.<br><br><b style="color:#ccc">4.</b> "Si yo no lo hago, no sale bien" → Control disfrazado de estándar alto.</div></details>
+  </div>
+</section>
+
+<section class="section" id="tab-ciegos">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🔴</span><div><div class="card-title">Puntos Ciegos</div><div class="card-sub">Revisión semanal — marca lo que aplica hoy</div></div></div>
+    <ul class="checklist" id="checklist-ciegos">
+      <li><input type="checkbox"> Estoy tolerando algo que ya debería cortar</li>
+      <li><input type="checkbox"> Estoy analizando más de lo que actúo</li>
+      <li><input type="checkbox"> Estoy regalando mi criterio sin cobrar</li>
+      <li><input type="checkbox"> Estoy evitando una conversación incómoda</li>
+      <li><input type="checkbox"> Estoy jugando pequeño por "no ser el momento"</li>
+      <li><input type="checkbox"> Me digo "ya va a mejorar" para no decidir</li>
+      <li><input type="checkbox"> Me siento indispensable pero no valorado</li>
+      <li><input type="checkbox"> Estoy sosteniendo una relación que ya se venció</li>
+    </ul>
+    <div class="regla">Si marcas 3 o más → ya sabes qué hacer. No es análisis. Es decisión.</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🪞</span><div><div class="card-title">Debilidades de carácter</div><div class="card-sub">Sin maquillaje</div></div></div>
+    <details><summary>Control emocional excesivo</summary><div class="det">No explotas… pero te contienes demasiado. Genera distancia y desgaste interno acumulado.</div></details>
+    <details><summary>Lealtad mal administrada</summary><div class="det">Te quedas donde ya no deberías. Confundes compromiso con permanencia innecesaria.</div></details>
+    <details><summary>Intelectualizar en lugar de actuar</summary><div class="det">Analizas más de lo necesario y actúas menos de lo que deberías. Eso retrasa decisiones clave.</div></details>
+    <details><summary>Autosuficiencia emocional</summary><div class="det">Das apoyo pero no lo pides en la misma proporción. Eso te aísla más de lo que reconoces.</div></details>
+  </div>
+</section>
+
+<section class="section" id="tab-riesgo">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">⚠️</span><div><div class="card-title">Disparadores de Riesgo</div><div class="card-sub">Personas que sacan lo peor de mí</div></div></div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Perfil</th><th>Por qué me engancha</th><th>Señal temprana</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag r">Caóticos emocionales</span></td><td>Quiero estabilizarlos</td><td>Me convierto en su terapeuta</td></tr>
+          <tr><td><span class="tag r">Dependientes</span></td><td>Conecto ayudando</td><td>Me vuelvo indispensable</td></tr>
+          <tr><td><span class="tag r">Controladores</span></td><td>Evito el conflicto directo</td><td>Me apago en silencio</td></tr>
+          <tr><td><span class="tag r">Superficiales</span></td><td>Me quedo por inercia</td><td>Sensación de vacío constante</td></tr>
+          <tr><td><span class="tag r">Prometen, no ejecutan</span></td><td>Conecto con su visión</td><td>Siempre tienen una justificación</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="regla">No te fijes en lo que pueden llegar a ser. Fíjate en cómo se comportan HOY.</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🧠</span><div><div class="card-title">Mi ciclo con el dinero</div></div></div>
+    <div class="fase" style="border-color:#555;margin-bottom:0">
+      <div class="fase-t" style="color:#aaa">El ciclo que me limita</div>
+      <ul><li>Genero mucho valor real</li><li>Me vuelvo indispensable</li><li>No capitalizo proporcionalmente</li><li>Me mantengo por lealtad o estructura</li><li>Me estabilizo… pero no despego</li></ul>
+    </div>
+    <div class="regla">Mi problema no es falta de capacidad. Es esperar estar "listo" para jugar en grande.</div>
+  </div>
+</section>
+
+<section class="section" id="tab-expansion">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🚀</span><div><div class="card-title">Zona de Expansión</div><div class="card-sub">Aquí es donde debo incomodarme</div></div></div>
+    <ul class="checklist" id="checklist-expansion">
+      <li><input type="checkbox"> Me expuse esta semana (escribí, hablé, aparecí)</li>
+      <li><input type="checkbox"> Cobré lo que valgo sin justificarme</li>
+      <li><input type="checkbox"> Tomé una decisión sin tener todo resuelto</li>
+      <li><input type="checkbox"> Solté control y delegué algo real</li>
+      <li><input type="checkbox"> Dije "no" sin dar explicaciones excesivas</li>
+      <li><input type="checkbox"> Tuve al menos 1 conversación de venta real</li>
+      <li><input type="checkbox"> Publiqué contenido con mi nombre al frente</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🎚</span><div><div class="card-title">Medidor de Incomodidad</div><div class="card-sub">¿Qué tan fuera de zona estuve esta semana?</div></div></div>
+    <div class="med-lbl">0 = zona de confort total &nbsp;/&nbsp; 10 = máxima expansión</div>
+    <div class="medidor" id="medidor">
+      <button class="med-btn" data-v="0">0</button><button class="med-btn" data-v="1">1</button><button class="med-btn" data-v="2">2</button><button class="med-btn" data-v="3">3</button><button class="med-btn" data-v="4">4</button><button class="med-btn" data-v="5">5</button><button class="med-btn" data-v="6">6</button><button class="med-btn" data-v="7">7</button><button class="med-btn" data-v="8">8</button><button class="med-btn" data-v="9">9</button><button class="med-btn" data-v="10">10</button>
+    </div>
+    <div class="med-res" id="med-res">Selecciona tu nivel de incomodidad semanal.</div>
+  </div>
+</section>
+
+<section class="section" id="tab-oferta">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">💼</span><div><div class="card-title">Mi Oferta de Valor</div><div class="card-sub">Define con precisión lo que vendes</div></div></div>
+    <div class="campo"><label>Ayudo a…</label><input type="text" id="of1" placeholder="Ej: líderes y organizaciones en crecimiento"/></div>
+    <div class="campo"><label>A lograr…</label><input type="text" id="of2" placeholder="Ej: transformaciones reales en cultura y liderazgo"/></div>
+    <div class="campo"><label>A través de…</label><input type="text" id="of3" placeholder="Ej: diagnóstico, acompañamiento y metodología propia"/></div>
+    <div class="campo"><label>Mi precio (que me incomode un poco)</label><input type="text" id="of4" placeholder="Ej: $X,XXX USD por programa de 6 semanas"/></div>
+    <div class="tags"><span class="tag b">Consultoría estratégica</span><span class="tag b">Formación ejecutiva</span><span class="tag b">Advisory de liderazgo</span></div>
+    <div class="regla">Mi experiencia se cobra. Mi criterio no se regala.</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-icon">✍️</span><div><div class="card-title">Notas estratégicas</div></div></div>
+    <div class="campo"><textarea id="notas" rows="6" placeholder="Decisiones pendientes, insights de la semana, próximos pasos…" style="resize:vertical"></textarea></div>
+  </div>
+</section>
+
+<section class="section" id="tab-semana">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">📋</span><div><div class="card-title">Ejecución Semanal</div><div class="card-sub">Lo que define si avanzo o no</div></div></div>
+    <div class="semana-row"><span class="semana-fecha" id="semana-txt"></span><button class="btn-reset" id="btn-reset">↺ Nueva semana</button></div>
+    <ul class="checklist" id="checklist-semana">
+      <li><input type="checkbox"> 2 publicaciones de contenido hechas</li>
+      <li><input type="checkbox"> 1 conversación de venta real (no teoría)</li>
+      <li><input type="checkbox"> 1 decisión incómoda tomada y ejecutada</li>
+      <li><input type="checkbox"> 1 límite puesto sin justificación excesiva</li>
+      <li><input type="checkbox"> 1 acción fuera de mi zona de confort</li>
+      <li><input type="checkbox"> Reflexión escrita de la semana (10 min)</li>
+      <li><input type="checkbox"> Revisé mis puntos ciegos y actué</li>
+    </ul>
+    <div class="barra-wrap"><div class="barra" id="barra" style="width:0%"></div></div>
+    <div class="barra-txt" id="barra-txt">0 / 7 completadas</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-icon">❓</span><div><div class="card-title">Pregunta de la semana</div></div></div>
+    <p style="color:#aaa;font-size:0.9rem;font-style:italic;line-height:1.6;margin-bottom:11px;">"¿Estoy actuando esta semana por convicción… o por comodidad?"</p>
+    <div class="campo"><textarea id="preg" rows="4" placeholder="Tu respuesta honesta aquí…" style="resize:vertical"></textarea></div>
+  </div>
+</section>
+
+<section class="section" id="tab-escenarios">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🔮</span><div><div class="card-title">Proyección a 5 años</div><div class="card-sub">Dos caminos. Tú eliges.</div></div></div>
+    <div class="regla" style="margin-top:0">No te vas a arrepentir de lo que hiciste. Te vas a arrepentir de lo que seguiste justificando.</div>
+  </div>
+  <div class="esc-grid">
+    <div class="esc malo">
+      <h3>⚠ Si sigo igual</h3>
+      <ul>
+        <li>Estable pero insatisfecho internamente</li>
+        <li>Frustración silenciosa no compartida</li>
+        <li>"Pude haber hecho más… ya no vale"</li>
+        <li>Más frío, más aislado, menos auténtico</li>
+        <li>Respetado pero poco acompañado</li>
+        <li>Ingresos iguales. Crecimiento nulo.</li>
+      </ul>
+    </div>
+    <div class="esc bueno">
+      <h3>✓ Si enfrento mis miedos hoy</h3>
+      <ul>
+        <li>Pleno, exigido y coherente</li>
+        <li>"Estoy donde debo estar"</li>
+        <li>Retos elegidos, no impuestos</li>
+        <li>Menos contención, más expresión real</li>
+        <li>Ingresos alineados con mi valor</li>
+        <li>Referente, no solo ejecutor confiable</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tab-plan">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">📅</span><div><div class="card-title">Plan 90 Días</div><div class="card-sub">De operador valioso → referente con nombre propio</div></div></div>
+  </div>
+  <div class="fase">
+    <div class="fase-t">Fase 1 · Días 1–30 · Limpieza y Definición</div>
+    <ul><li>Listar 3 cosas que ya no dan crecimiento y decidir en cada una</li><li>Definir en una frase mi activo principal (tema de autoridad real)</li><li>Identificar dónde estoy regalando valor y poner una regla de cobro</li><li>Crear mi oferta mínima vendible con precio firme</li></ul>
+  </div>
+  <div class="fase">
+    <div class="fase-t">Fase 2 · Días 31–60 · Posicionamiento y Exposición</div>
+    <ul><li>2 publicaciones por semana en LinkedIn (desde cicatrices, no teoría)</li><li>1 video corto semanal aunque no sea perfecto</li><li>Diseñar oferta con duración, resultado y precio definido</li><li>Objetivo: 3 primeras conversaciones de venta reales</li></ul>
+  </div>
+  <div class="fase">
+    <div class="fase-t">Fase 3 · Días 61–90 · Ejecución y Escalamiento</div>
+    <ul><li>Entregar resultados contundentes a primeros clientes</li><li>Documentar resultados y capturar testimonios</li><li>Refinar mensaje, oferta y proceso</li><li>Al día 90: cobrar mejor que al inicio, con claridad de mercado</li></ul>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🚫</span><div><div class="card-title">Reglas no negociables</div></div></div>
+    <ul class="checklist" id="checklist-reglas">
+      <li><input type="checkbox"> No más perfección antes de salir</li>
+      <li><input type="checkbox"> No más regalar criterio estratégico</li>
+      <li><input type="checkbox"> No más quedarme donde ya no crece</li>
+      <li><input type="checkbox"> Toda semana tiene exposición o venta</li>
+    </ul>
+    <div class="regla">En 90 días no vas a cambiar tu vida… pero sí vas a demostrar si tienes el carácter para cambiarla.</div>
+  </div>
+</section>
+
+<section class="section" id="tab-meditacion">
+  <div class="med-hero">
+    <div class="med-ico">🧘</div>
+    <h2>Meditación Diaria</h2>
+    <p>11 minutos · Refuerzo de identidad y expansión</p>
+  </div>
+
+  <div class="med-timer-wrap">
+    <div class="med-timer-circle">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle class="track" cx="60" cy="60" r="54"/>
+        <circle class="progress" id="timer-prog" cx="60" cy="60" r="54" stroke-dasharray="339.292" stroke-dashoffset="0"/>
+      </svg>
+      <div class="med-timer-txt" id="timer-txt">0:00</div>
+    </div>
+    <div class="med-controls">
+      <button class="med-ctrl-btn" id="audio-play">▶ Iniciar</button>
+      <button class="med-ctrl-btn" id="audio-back">⟲ -15s</button>
+    </div>
+    <audio id="med-audio" preload="auto" src="Meditacion_Diaria.mp3"></audio>
+  </div>
+
+  <div class="med-bloque">
+    <div class="med-bloque-t">Bloque 1 · Anclaje <span>— 2 minutos</span></div>
+    <div class="med-txt">
+      <p>Cierra los ojos. Toma una respiración profunda por la nariz… y suéltala lentamente por la boca. No tienes que hacer nada más en este momento. No tienes que resolver nada. No tienes que sostener a nadie. Solo estar aquí.</p>
+      <p>Inhala en cuatro tiempos… sostén dos… exhala en seis. Otra vez. Inhala… sostén… exhala. Con cada exhalación, deja ir un poco de la tensión que cargas sin darte cuenta. La tensión en la mandíbula. En los hombros. En el pecho. Esa presión silenciosa que llevas como si fuera parte de ti.</p>
+      <p>Ahora lleva tu atención a este instante. Hoy es un día más de tu vida, pero también es un día que no se repite. Estás aquí, vivo, con opciones. Con capacidad de decidir. Con todo lo que has construido hasta ahora como plataforma, no como techo.</p>
+      <div class="med-pausa">⟡ Pausa — 15 segundos en silencio ⟡</div>
+    </div>
+  </div>
+
+  <div class="med-bloque">
+    <div class="med-bloque-t">Bloque 2 · Soltar la contención <span>— 2.5 minutos</span></div>
+    <div class="med-txt">
+      <p>Hay algo que necesitas escuchar. No eres fuerte porque te contienes. Eres fuerte porque sigues aquí a pesar de todo lo que has cargado en silencio. Pero contener no es lo mismo que sostener. Contener es apretar. Sostener es elegir con claridad.</p>
+      <p>Hoy vas a practicar algo distinto. Vas a soltar. No todo. No de golpe. Pero vas a soltar la creencia de que mostrar lo que necesitas te hace menos valioso. Esa historia no es tuya. Es heredada. Y ya cumplió su ciclo.</p>
+      <p>Repite internamente, sin prisa:</p>
+      <div class="med-afirma">No pierdo valor por necesitar. No pierdo fuerza por pedir. No pierdo respeto por ser honesto con lo que siento.</div>
+      <p>Respira profundo. Siente cómo esas palabras entran sin resistencia. No tienes que creerlas al cien por ciento todavía. Solo necesitas dejarlas entrar.</p>
+      <p>Piensa en una situación reciente donde te contuviste. Donde tragaste algo que merecía ser dicho. No lo juzgues. Solo reconócelo. Y ahora imagina qué habría pasado si hubieras hablado con la misma claridad que usas para pensar. Tal vez nada terrible. Tal vez algo necesario.</p>
+      <div class="med-pausa">⟡ Pausa — 15 segundos ⟡</div>
+    </div>
+  </div>
+
+  <div class="med-bloque">
+    <div class="med-bloque-t">Bloque 3 · Confrontar las mentiras <span>— 3 minutos</span></div>
+    <div class="med-txt">
+      <p>Ahora vamos a hacer algo incómodo. Vamos a nombrar, una por una, las historias que te repites para no moverte. Las conoces bien. Las has escuchado tantas veces que ya suenan razonables. Pero no lo son. Son mecanismos de protección que ya no te protegen. Te limitan.</p>
+      <p>Primera historia: "Estoy siendo paciente… ya va a mejorar." Respira. Reconócela. Y ahora di la verdad:</p>
+      <div class="med-afirma">No estoy siendo paciente. Estoy evitando decidir. Y lo sé.</div>
+      <p>Segunda historia: "No es momento de moverme." Otra vez, respira. Y di la verdad:</p>
+      <div class="med-afirma">No es que no sea el momento. Es que me da miedo exponerme. Y prefiero la comodidad de esperar.</div>
+      <p>Tercera historia: "Estoy bien así, no necesito más." Respira hondo. La verdad:</p>
+      <div class="med-afirma">Me adapto para no confrontar mi potencial real. Me quedo chico porque jugar en grande implica riesgo.</div>
+      <p>Cuarta historia: "Si yo no lo hago, no sale bien." La última. Respira. La verdad:</p>
+      <div class="med-afirma">Eso es control disfrazado de estándar alto. No suelto porque soltar me obliga a confiar. Y confiar me cuesta.</div>
+      <p>Quédate un momento con lo que sientes. Sin arreglarlo. Sin analizarlo. Solo sintiendo. Esto es honestidad. Y la honestidad es el primer paso de cualquier cambio real.</p>
+      <div class="med-pausa">⟡ Pausa — 20 segundos ⟡</div>
+    </div>
+  </div>
+
+  <div class="med-bloque">
+    <div class="med-bloque-t">Bloque 4 · Identidad de expansión <span>— 2.5 minutos</span></div>
+    <div class="med-txt">
+      <p>Ahora cambia el enfoque. Ya nombraste lo que te frena. Ahora vamos a activar lo que te mueve. Porque tú no eres tus mentiras. Tú eres lo que haces cuando decides actuar a pesar de ellas.</p>
+      <p>Eres alguien que genera claridad donde otros ven confusión. Que desarrolla personas con resultados reales, no con discursos. Que toma las decisiones que otros evitan. Que lee a las personas con precisión y genera confianza auténtica. Eso no es teoría. Es tu historial. Es evidencia.</p>
+      <p>Repite estas declaraciones. Despacio. Como si cada una fuera un ladrillo que pones en la estructura de quien estás construyendo:</p>
+      <div class="med-afirma">Mi experiencia se cobra. Mi criterio no se regala.<br><br>Actúo antes de sentirme listo. Porque listo no es un estado… es una excusa.<br><br>Me expongo con mi nombre al frente. No espero permiso para ser visible.<br><br>Suelto control donde no me corresponde. Y tomo control donde sí.<br><br>Hoy no juego chico. Hoy avanzo un paso más allá de donde me siento cómodo.</div>
+      <p>Respira. Siente cómo cambia tu postura cuando dices esas palabras. Siente la diferencia entre el que espera y el que actúa. Hoy eliges ser el segundo.</p>
+      <div class="med-pausa">⟡ Pausa — 15 segundos ⟡</div>
+    </div>
+  </div>
+
+  <div class="med-bloque">
+    <div class="med-bloque-t">Bloque 5 · Cierre y compromiso <span>— 1.5 minutos</span></div>
+    <div class="med-txt">
+      <p>Antes de abrir los ojos, haz un acuerdo contigo. No un acuerdo enorme. No una revolución. Un paso. Uno solo. Algo que hoy vas a hacer diferente. Una conversación que vas a tener. Un límite que vas a poner. Una acción que vas a ejecutar sin esperar el momento perfecto.</p>
+      <p>Visualízalo. Imagínate haciéndolo. Siente la incomodidad… y hazlo de todos modos en tu mente. Porque si puedes verlo aquí adentro, puedes hacerlo allá afuera.</p>
+      <p>Toma una última respiración profunda. Inhala toda la claridad que necesitas… y al exhalar, suelta lo que ya no es tuyo cargar.</p>
+      <div class="med-afirma">No me voy a arrepentir de lo que hice. Me voy a arrepentir de lo que seguí justificando. Y hoy, dejo de justificar.</div>
+      <p>Abre los ojos. El día está esperando. Y tú ya no eres el mismo que cerró los ojos hace once minutos.</p>
+    </div>
+  </div>
+</section>
+
+<div class="footer">Revisión diaria: 3 min · Semanal: 10 min · Mensual: 20 min</div>
+<script>
+// === SAFE STORAGE (funciona en Files, Safari privado, WebViews) ===
+var _mem={};
+function sGet(k){try{return localStorage.getItem(k);}catch(e){return _mem[k]||null;}}
+function sSet(k,v){try{localStorage.setItem(k,v);}catch(e){_mem[k]=v;}}
+
+// FECHA
+var h=new Date();
+document.getElementById('fecha-hoy').textContent=h.toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+var off=h.getDay()===0?-6:1-h.getDay();
+var lu=new Date(h);lu.setDate(h.getDate()+off);
+var do2=new Date(lu);do2.setDate(lu.getDate()+6);
+document.getElementById('semana-txt').textContent='Semana '+lu.getDate()+'/'+(lu.getMonth()+1)+' — '+do2.getDate()+'/'+(do2.getMonth()+1);
+
+// TABS — solo click (touch-action:manipulation elimina el delay de 300ms)
+function activarTab(id){
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  var btn=document.querySelector('.tab-btn[data-tab="'+id+'"]');
+  var sec=document.getElementById('tab-'+id);
+  if(btn)btn.classList.add('active');
+  if(sec)sec.classList.add('active');
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tab-btn').forEach(function(btn){
+  btn.addEventListener('click',function(e){
+    e.preventDefault();
+    activarTab(btn.getAttribute('data-tab'));
+  });
+});
+
+// CHECKLISTS
+function initCL(id){
+  var items=document.querySelectorAll('#'+id+' input[type=checkbox]');
+  var saved=[];
+  try{saved=JSON.parse(sGet(id)||'[]');}catch(e){saved=[];}
+  items.forEach(function(cb,i){
+    if(saved[i]){cb.checked=true;cb.closest('li').classList.add('checked');}
+    cb.addEventListener('change',function(){
+      cb.closest('li').classList.toggle('checked',cb.checked);
+      sSet(id,JSON.stringify(Array.from(items).map(function(c){return c.checked;})));
+      if(id==='checklist-semana')updateProg();
+    });
+  });
+}
+function updateProg(){
+  var items=document.querySelectorAll('#checklist-semana input[type=checkbox]');
+  var done=Array.from(items).filter(function(c){return c.checked;}).length;
+  document.getElementById('barra').style.width=Math.round(done/items.length*100)+'%';
+  document.getElementById('barra-txt').textContent=done+' / '+items.length+' completadas';
+}
+document.getElementById('btn-reset').addEventListener('click',function(){
+  var items=document.querySelectorAll('#checklist-semana input[type=checkbox]');
+  items.forEach(function(cb){cb.checked=false;cb.closest('li').classList.remove('checked');});
+  sSet('checklist-semana',JSON.stringify(Array(items.length).fill(false)));
+  updateProg();
+});
+initCL('checklist-ciegos');
+initCL('checklist-expansion');
+initCL('checklist-semana');
+initCL('checklist-reglas');
+updateProg();
+
+// CAMPOS GUARDADOS
+['of1','of2','of3','of4','notas','preg'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(!el)return;
+  el.value=sGet(id)||'';
+  el.addEventListener('input',function(){sSet(id,el.value);});
+});
+
+// MEDIDOR — solo click (touch-action:manipulation maneja iOS)
+var mVal=parseInt(sGet('medidor')||'-1');
+var msgs=[
+  'Nivel 0 → Estás en zona de confort total. Muévete.',
+  'Nivel 1 → Casi nada. Esta semana no cuenta.',
+  'Nivel 2 → Muy poco. Sigue sin moverse la aguja.',
+  'Nivel 3 → Por debajo del mínimo. Revisa tus puntos ciegos.',
+  'Nivel 4 → Algo, pero no suficiente. ¿Qué evitaste?',
+  'Nivel 5 → Mitad del camino. Puedes más.',
+  'Nivel 6 → Bien. Hay movimiento real.',
+  'Nivel 7 → Buena semana. Mantén el ritmo.',
+  'Nivel 8 → Semana sólida. Eso es expansión.',
+  'Nivel 9 → Semana de alto rendimiento. Documenta qué hiciste.',
+  'Nivel 10 → Semana de referente. Así se construye el siguiente nivel.'
+];
+function setMed(v){
+  mVal=v;
+  sSet('medidor',v);
+  document.querySelectorAll('.med-btn').forEach(function(b){
+    b.classList.toggle('active',parseInt(b.getAttribute('data-v'))===v);
+  });
+  document.getElementById('med-res').textContent=msgs[v];
+}
+document.querySelectorAll('.med-btn').forEach(function(btn){
+  btn.addEventListener('click',function(e){
+    e.preventDefault();
+    setMed(parseInt(btn.getAttribute('data-v')));
+  });
+});
+if(mVal>=0)setMed(mVal);
+
+// REPRODUCTOR MEDITACIÓN — sincronizado con audio
+var medAudio=document.getElementById('med-audio');
+var circLen=2*Math.PI*54;
+var progEl=document.getElementById('timer-prog');
+var txtEl=document.getElementById('timer-txt');
+var aPlayBtn=document.getElementById('audio-play');
+var aBackBtn=document.getElementById('audio-back');
+progEl.setAttribute('stroke-dasharray',circLen);
+progEl.setAttribute('stroke-dashoffset',circLen);
+
+function fmtTime(s){
+  var m=Math.floor(s/60);
+  var sec=Math.floor(s%60);
+  return m+':'+(sec<10?'0':'')+sec;
+}
+function syncUI(){
+  if(!medAudio.duration)return;
+  var pct=medAudio.currentTime/medAudio.duration;
+  progEl.setAttribute('stroke-dashoffset',circLen*(1-pct));
+  txtEl.textContent=fmtTime(medAudio.currentTime)+' / '+fmtTime(medAudio.duration);
+}
+medAudio.addEventListener('timeupdate',syncUI);
+medAudio.addEventListener('loadedmetadata',function(){txtEl.textContent='0:00 / '+fmtTime(medAudio.duration);});
+medAudio.addEventListener('ended',function(){aPlayBtn.textContent='✓ Fin';aPlayBtn.classList.remove('active-play');});
+
+aPlayBtn.addEventListener('click',function(){
+  if(medAudio.ended){medAudio.currentTime=0;}
+  if(medAudio.paused){medAudio.play();aPlayBtn.textContent='❚❚ Pausar';aPlayBtn.classList.add('active-play');}
+  else{medAudio.pause();aPlayBtn.textContent='▶ Continuar';aPlayBtn.classList.remove('active-play');}
+});
+aBackBtn.addEventListener('click',function(){medAudio.currentTime=Math.max(0,medAudio.currentTime-15);});
+</script>
+</body>
+</html>
